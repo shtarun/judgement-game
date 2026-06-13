@@ -12,7 +12,7 @@ A sleek score tracker for the classic **Judgement** (aka Oh Hell) card game. Sin
 
 ## Features
 
-- **2–8 player scoring** with live standings and leaderboard
+- **3–8 player scoring** on a full-width poker table — players are seated around the felt, with each player's bid entered on the table in front of them
 - **Adaptive round count** — hand size and number of rounds are derived from the player count; leftover cards are discarded so everyone gets the same number of cards
 - **Two game modes** — Normal and Extended
 - **No Trump option** — every 5th round has no trump suit
@@ -37,8 +37,9 @@ cd judgement-game
 1. Enter player names and choose your game mode
 2. Optionally enable **No Trump rounds**
 3. Hit **Start Game**
-4. Each round: enter bids → mark each player ✓ made or ✗ missed → Submit
-5. Winner is announced after all rounds are complete
+4. Each round: type each player's bid into the box in front of them on the felt
+5. Hover a player's icon (seated around the table) to mark them ✓ made or ✗ missed, then Submit
+6. Winner is announced after all rounds are complete
 
 Full rules are also available in-game — click **"How to Play"** on the setup screen.
 
@@ -48,7 +49,6 @@ The deck has **52 cards** and every player is dealt the **same number of cards**
 
 | Players | Cards / hand | Discarded at max hand | Normal rounds | Extended rounds |
 |---------|--------------|-----------------------|---------------|-----------------|
-| 2 | 26 | 0 | 26 | 52 |
 | 3 | 17 | 1 | 17 | 34 |
 | 4 | 13 | 0 | 13 | 26 |
 | 5 | 10 | 2 | 10 | 20 |

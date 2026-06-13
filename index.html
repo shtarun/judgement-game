@@ -41,7 +41,7 @@
     background-attachment: fixed;
   }
   .container {
-    max-width: 1150px;
+    max-width: 1800px;
     margin: 0 auto;
   }
   h1 {
@@ -699,6 +699,190 @@
     flex-wrap: wrap;
   }
 
+  /* === Poker Table === */
+  .poker-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 30px clamp(8px, 2vw, 40px);
+  }
+  .poker-table {
+    position: relative;
+    width: 100%;
+    max-width: 1700px;
+    aspect-ratio: 2.3 / 1;
+  }
+  .felt {
+    position: absolute;
+    inset: 13% 10%;
+    border-radius: 50%;
+    background:
+      radial-gradient(ellipse 60% 55% at 50% 42%, #1f9a55 0%, #15803d 45%, #0c5a2c 78%, #0a4724 100%);
+    border: 16px solid #4a2f18;
+    box-shadow:
+      inset 0 0 70px rgba(0,0,0,0.55),
+      inset 0 0 0 4px rgba(0,0,0,0.25),
+      inset 0 0 0 7px rgba(255,215,140,0.10),
+      0 22px 55px rgba(0,0,0,0.55);
+  }
+  .felt::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    border: 1px dashed rgba(255,255,255,0.10);
+    pointer-events: none;
+  }
+  .table-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(40%, 230px);
+    text-align: center;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .table-center .trump-card {
+    margin: 0 auto 8px;
+    width: 72px;
+    height: 100px;
+  }
+  .table-center .trump-card .center-suit { font-size: 46px; }
+  .table-center .trump-card .corner .rank-letter { font-size: 13px; }
+  .center-round {
+    font-size: 17px;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+    line-height: 1.1;
+  }
+  .center-round .of { font-size: 13px; color: rgba(255,255,255,0.7); font-weight: 600; }
+  .center-trump-name {
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 3px;
+  }
+  .center-trump-name.red { color: #fecaca; }
+  .center-trump-name.black { color: #e5e7eb; }
+  .center-trump-name.no-trump { color: rgba(255,255,255,0.65); }
+  .center-cards {
+    font-size: 11px;
+    color: rgba(255,255,255,0.82);
+    margin-top: 4px;
+  }
+  .center-bidsum {
+    margin-top: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .center-bidsum .sum-val { color: #fde68a; }
+  .center-bidsum .sum-val.warn { color: #fca5a5; }
+  .center-bidsum .bs-sub {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.7);
+    margin-top: 1px;
+  }
+
+  /* Player nameplate + icon: sit OUTSIDE the felt, around the rail */
+  .seat-outer {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    width: clamp(84px, 12vw, 110px);
+    z-index: 5;
+  }
+  .seat-avatar {
+    width: clamp(36px, 5vw, 46px);
+    height: clamp(36px, 5vw, 46px);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 800;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.5), 0 0 0 3px rgba(0,0,0,0.3);
+  }
+  .seat-name {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    background: rgba(15, 23, 42, 0.82);
+    border: 1px solid var(--border);
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+  /* Made / missed toggle: hidden until the player's icon is hovered */
+  .seat-made {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-top: 5px;
+    width: 60px !important;
+    height: 30px;
+    padding: 2px;
+    gap: 2px;
+    display: none !important;
+    z-index: 6;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.5);
+  }
+  .seat-outer:hover .seat-made { display: grid !important; }
+  .seat-made button { font-size: 13px; }
+
+  /* Bid entry + points: sit ON the felt, in front of the player */
+  .seat-entry {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    z-index: 3;
+  }
+  .seat-bid {
+    width: 60px !important;
+    height: 42px;
+    padding: 4px 6px !important;
+    font-size: 21px !important;
+    font-weight: 800;
+    text-align: center;
+    background: rgba(6, 30, 18, 0.95) !important;
+    border: 1px solid rgba(255,255,255,0.3) !important;
+    color: #fff !important;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+  }
+  .seat-bid:focus {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35);
+  }
+  .seat-entry .points-preview {
+    height: 24px;
+    min-width: 34px;
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  .seat-entry .points-preview:empty,
+  .seat-entry .points-preview.points-none { display: none; }
+
+  @media (max-width: 560px) {
+    .poker-table { aspect-ratio: 4 / 5; }
+    .table-center { width: min(48%, 170px); }
+    .seat-outer { width: clamp(72px, 22vw, 104px); }
+  }
+
   /* === Leaderboard === */
   .leaderboard {
     display: grid;
@@ -1000,7 +1184,7 @@
       <div class="htp-body">
         <h3>Basics</h3>
         <ul>
-          <li><strong>2 to 8 players</strong> are dealt cards each round. Before playing, each player <strong>bids</strong> how many tricks they think they'll win.</li>
+          <li><strong>3 to 8 players</strong> are dealt cards each round. Before playing, each player <strong>bids</strong> how many tricks they think they'll win.</li>
           <li><strong>Scoring:</strong> match your bid exactly → <strong>bid + 10</strong> points. Miss → <strong>0</strong> points.</li>
           <li>The trump suit beats all other suits. It rotates each round: ♠ → ♦ → ♣ → ♥ → ♠ …</li>
           <li>Highest total score after all rounds wins.</li>
@@ -1050,7 +1234,6 @@
       <div style="font-size:12px; color: var(--muted);">Match bid → <strong style="color:var(--good)">bid + 10</strong> · Miss → <strong style="color:var(--bad)">0</strong></div>
     </div>
     <div id="scoreEntry"></div>
-    <div id="bidSum" class="bid-sum"></div>
     <div class="actions">
       <button onclick="submitRound()">Submit Round</button>
       <button class="secondary" onclick="undoLastRound()">Undo Last Round</button>
@@ -1088,7 +1271,7 @@
   ];
   const NO_TRUMP = { name: 'No Trump', symbol: '⊘', color: 'none' };
   const FULL_DECK = 52;
-  const MIN_PLAYERS = 2;
+  const MIN_PLAYERS = 3;
   const MAX_PLAYERS = 8;
   const DEFAULT_PLAYERS = 4;
   const BONUS = 10;
@@ -1390,52 +1573,15 @@
     }).join('');
   }
 
-  function renderRoundHero() {
-    const roundIdx = currentRoundIndex();
-    const hero = document.getElementById('roundHero');
-    if (roundIdx >= state.totalRounds) {
-      hero.classList.add('hidden');
-      return;
-    }
-    hero.classList.remove('hidden');
-    const trump = trumpForRound(roundIdx);
-    const cards = cardsForRound(roundIdx);
-    const discarded = discardedForRound(roundIdx);
-    const progressPct = (roundIdx / state.totalRounds) * 100;
-    const phaseLabel = state.mode === 'extended'
-      ? (roundIdx < state.maxCards ? '▼ Descending' : '▲ Ascending')
-      : '';
-
-    const isNT = trump === NO_TRUMP;
-    hero.className = `round-hero trump-${trump.name.replace(/\s/g, '')}`;
-    hero.innerHTML = `
-      <div class="trump-card ${isNT ? 'no-trump' : trump.color}" aria-label="${isNT ? 'No Trump' : 'Ace of ' + trump.name}">
-        <span class="corner tl">
-          <span class="rank-letter">${isNT ? 'NT' : 'A'}</span>
-          <span class="corner-suit">${isNT ? '' : trump.symbol}</span>
-        </span>
-        <span class="center-suit">${trump.symbol}</span>
-        <span class="corner br">
-          <span class="rank-letter">${isNT ? 'NT' : 'A'}</span>
-          <span class="corner-suit">${isNT ? '' : trump.symbol}</span>
-        </span>
-      </div>
-      <div class="round-hero-info">
-        <div class="round-label">Round</div>
-        <div class="round-number">${roundIdx + 1} <span style="font-size:20px; color: var(--muted); font-weight: 500;">of ${state.totalRounds}</span></div>
-        <div class="trump-name-big ${isNT ? 'no-trump' : trump.color}">${isNT ? 'No Trump' : 'Trump: ' + trump.name + ' ' + trump.symbol}</div>
-        <div class="meta-chips">
-          <span class="chip">🎴 <strong>${cards}</strong> cards per player</span>
-          <span class="chip">🎯 <strong>${cards}</strong> tricks up for grabs</span>
-          ${discarded > 0 ? `<span class="chip" style="color: var(--muted);">🗑️ <strong>${discarded}</strong> discarded</span>` : ''}
-          ${phaseLabel ? `<span class="chip" style="color: var(--accent-3);">${phaseLabel}</span>` : ''}
-        </div>
-      </div>
-      <div class="round-progress">
-        <div class="progress-label">${roundIdx} / ${state.totalRounds} rounds played</div>
-        <div class="progress-track"><div class="progress-fill" style="width:${progressPct}%"></div></div>
-      </div>
-    `;
+  // Players are evenly spaced around the table, seat 0 at bottom-centre.
+  // Two radii per seat: the icon/name sit OUTSIDE the felt, the bid entry ON it.
+  const OUTER_RX = 47, OUTER_RY = 46; // icon + name, beyond the felt edge
+  const INNER_RX = 27, INNER_RY = 31; // bid entry, on the felt in front of the player
+  function seatAngle(i, n) {
+    return Math.PI / 2 + (i * 2 * Math.PI) / n; // radians, y-down, bottom start
+  }
+  function ellipsePos(theta, rx, ry) {
+    return { left: 50 + rx * Math.cos(theta), top: 50 + ry * Math.sin(theta) };
   }
 
   function renderRoundEntry() {
@@ -1447,54 +1593,54 @@
     }
     panel.classList.remove('hidden');
     const cards = cardsForRound(roundIdx);
+    const discarded = discardedForRound(roundIdx);
+    const trump = trumpForRound(roundIdx);
+    const isNT = trump === NO_TRUMP;
+    const n = state.players.length;
 
-    const entry = document.getElementById('scoreEntry');
-    // Transposed: players as columns, rows = Bid / Made / Points
-    const headerCells = state.players.map((name, i) => {
+    const seats = state.players.map((name, i) => {
       const color = PLAYER_COLORS[i];
       const initial = name.charAt(0).toUpperCase();
+      const theta = seatAngle(i, n);
+      const o = ellipsePos(theta, OUTER_RX, OUTER_RY); // icon + name, outside felt
+      const e = ellipsePos(theta, INNER_RX, INNER_RY); // bid entry, on the felt
       return `
-        <div class="player-header" style="border-color:${color}40">
-          <span class="avatar" style="background:${color}">${escapeHtml(initial)}</span>
-          <span class="name" title="${escapeHtml(name)}">${escapeHtml(name)}</span>
+        <div class="seat-outer" style="left:${o.left.toFixed(2)}%;top:${o.top.toFixed(2)}%">
+          <div class="seat-avatar" style="background:${color}" title="${escapeHtml(name)}">${escapeHtml(initial)}</div>
+          <div class="seat-name" title="${escapeHtml(name)}">${escapeHtml(name)}</div>
+          <div class="made-toggle seat-made" id="made_${i}" data-made="">
+            <button type="button" class="yes" onclick="setMade(${i}, true)">✓</button>
+            <button type="button" class="no" onclick="setMade(${i}, false)">✗</button>
+          </div>
+        </div>
+        <div class="seat-entry" style="left:${e.left.toFixed(2)}%;top:${e.top.toFixed(2)}%">
+          <input type="number" class="seat-bid" id="bid_${i}" min="0" max="${cards}" value="0"
+            aria-label="${escapeHtml(name)} bid" oninput="updatePreview()" />
+          <div class="points-preview points-none" id="preview_${i}"></div>
         </div>`;
     }).join('');
 
-    const bidCells = state.players.map((_, i) => `
-      <div class="cell">
-        <input type="number" id="bid_${i}" min="0" max="${cards}" value="0" oninput="updatePreview()" />
-      </div>
-    `).join('');
-
-    const madeCells = state.players.map((_, i) => `
-      <div class="cell">
-        <div class="made-toggle" id="made_${i}" data-made="">
-          <button type="button" class="yes" onclick="setMade(${i}, true)">✓</button>
-          <button type="button" class="no" onclick="setMade(${i}, false)">✗</button>
+    const center = `
+      <div class="table-center">
+        <div class="trump-card ${isNT ? 'no-trump' : trump.color}" aria-label="${isNT ? 'No Trump' : 'Ace of ' + trump.name}">
+          <span class="corner tl"><span class="rank-letter">${isNT ? 'NT' : 'A'}</span><span class="corner-suit">${isNT ? '' : trump.symbol}</span></span>
+          <span class="center-suit">${trump.symbol}</span>
+          <span class="corner br"><span class="rank-letter">${isNT ? 'NT' : 'A'}</span><span class="corner-suit">${isNT ? '' : trump.symbol}</span></span>
         </div>
-      </div>
-    `).join('');
+        <div class="center-round">Round ${roundIdx + 1} <span class="of">of ${state.totalRounds}</span></div>
+        <div class="center-trump-name ${isNT ? 'no-trump' : trump.color}">${isNT ? 'No Trump' : trump.name + ' ' + trump.symbol}</div>
+        <div class="center-cards">${cards} cards${discarded > 0 ? ` · ${discarded} discarded` : ''}</div>
+        <div class="center-bidsum" id="bidSum"></div>
+      </div>`;
 
-    const pointsCells = state.players.map((_, i) => `
-      <div class="cell">
-        <div class="points-preview" id="preview_${i}" style="width:100%;">—</div>
-      </div>
-    `).join('');
-
-    entry.innerHTML = `
-      <div class="entry-scroll">
-        <div class="entry-table" style="--player-count:${state.players.length}">
-          <div class="row-label"></div>
-          ${headerCells}
-          <div class="row-label">Bid</div>
-          ${bidCells}
-          <div class="row-label">Made?</div>
-          ${madeCells}
-          <div class="row-label">Points</div>
-          ${pointsCells}
+    document.getElementById('scoreEntry').innerHTML = `
+      <div class="poker-wrap">
+        <div class="poker-table">
+          <div class="felt"></div>
+          ${center}
+          ${seats}
         </div>
-      </div>
-    `;
+      </div>`;
 
     updatePreview();
 
@@ -1534,8 +1680,8 @@
       const preview = document.getElementById(`preview_${i}`);
       if (preview) {
         if (madeVal === '') {
-          preview.textContent = '—';
-          preview.className = 'points-preview';
+          preview.textContent = '';
+          preview.className = 'points-preview points-none';
         } else {
           const made = madeVal === 'yes';
           if (made) madeCount++;
@@ -1548,10 +1694,12 @@
     });
 
     const bidSumEl = document.getElementById('bidSum');
-    bidSumEl.innerHTML = `
-      <span>Total bids: <span class="sum-val ${bidSum === cards ? 'warn' : ''}">${bidSum}</span> / <strong>${cards}</strong> tricks available</span>
-      <span style="color: var(--muted); font-size:12px;">${decidedCount === state.players.length ? '✓ ready to submit' : `${state.players.length - decidedCount} more to mark made / missed`}</span>
-    `;
+    if (bidSumEl) {
+      const remaining = state.players.length - decidedCount;
+      bidSumEl.innerHTML = `
+        Bids <span class="sum-val ${bidSum === cards ? 'warn' : ''}">${bidSum}</span> / ${cards} tricks
+        <span class="bs-sub">${remaining === 0 ? '✓ ready to submit' : `${remaining} more to mark`}</span>`;
+    }
   }
 
   function submitRound() {
@@ -1686,7 +1834,7 @@
     if (state.players.length === 0) return;
     document.getElementById('standingPanel').classList.remove('hidden');
     document.getElementById('historyPanel').classList.remove('hidden');
-    renderRoundHero();
+    document.getElementById('roundHero').classList.add('hidden');
     renderLeaderboard();
     renderRoundEntry();
     renderHistory();
