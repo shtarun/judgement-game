@@ -26,12 +26,14 @@
     --glow-black: rgba(226, 232, 240, 0.2);
   }
   * { box-sizing: border-box; }
-  html, body { height: 100%; }
+  /* Never let anything spill past the viewport width (no right-side strip) */
+  html { overflow-x: hidden; }
   body {
     margin: 0;
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
     min-height: 100vh;
+    max-width: 100%;
     padding: 14px 16px 32px;
     background:
       radial-gradient(1200px 600px at 10% -10%, rgba(167, 139, 250, 0.25), transparent 60%),
@@ -41,7 +43,7 @@
     background-attachment: fixed;
   }
   .container {
-    max-width: 1800px;
+    max-width: 100%;
     margin: 0 auto;
   }
   h1 {
@@ -708,7 +710,6 @@
   .poker-table {
     position: relative;
     width: 100%;
-    max-width: 1700px;
     aspect-ratio: 2.3 / 1;
     max-height: 68vh;
   }
@@ -1624,8 +1625,8 @@
           </div>
         </div>
         <div class="seat-entry" style="left:${e.left.toFixed(2)}%;top:${e.top.toFixed(2)}%">
-          <input type="number" class="seat-bid" id="bid_${i}" min="0" max="${cards}" value="0"
-            aria-label="${escapeHtml(name)} bid" oninput="updatePreview()" />
+          <input type="text" inputmode="numeric" class="seat-bid" id="bid_${i}" value="0"
+            aria-label="${escapeHtml(name)} bid" oninput="sanitizeBid(this, ${cards})" />
           <div class="points-preview points-none" id="preview_${i}"></div>
         </div>`;
     }).join('');
@@ -1658,6 +1659,14 @@
       const first = document.getElementById('bid_0');
       if (first) { first.focus(); first.select(); }
     }, 30);
+  }
+
+  // Keep bids numeric (text inputs don't trap wheel scrolling like type=number)
+  function sanitizeBid(el, max) {
+    let v = el.value.replace(/[^0-9]/g, '');
+    if (v !== '') v = String(Math.min(parseInt(v, 10), max));
+    el.value = v;
+    updatePreview();
   }
 
   function setMade(playerIdx, made) {
@@ -1856,13 +1865,6 @@
       '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
     }[c]));
   }
-
-  // Don't let a focused bid box swallow wheel/trackpad scrolling — blur it so
-  // the page scrolls instead of the number changing.
-  document.addEventListener('wheel', () => {
-    const active = document.activeElement;
-    if (active && active.type === 'number') active.blur();
-  }, { passive: true });
 
   // Enter advances between bid inputs
   document.addEventListener('keydown', (e) => {
