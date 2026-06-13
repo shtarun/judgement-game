@@ -12,8 +12,9 @@ A sleek score tracker for the classic **Judgement** (aka Oh Hell) card game. Sin
 
 ## Features
 
-- **4-player scoring** with live standings and leaderboard
-- **Two game modes** — Normal (13 rounds) and Extended (26 rounds)
+- **2–8 player scoring** with live standings and leaderboard
+- **Adaptive round count** — hand size and number of rounds are derived from the player count; leftover cards are discarded so everyone gets the same number of cards
+- **Two game modes** — Normal and Extended
 - **No Trump option** — every 5th round has no trump suit
 - **Trump suit rotation** with visual playing card display (♠ → ♦ → ♣ → ♥)
 - **Bid tracking** — match your bid exactly for `bid + 10` points, miss and score zero
@@ -41,12 +42,26 @@ cd judgement-game
 
 Full rules are also available in-game — click **"How to Play"** on the setup screen.
 
+## Players, Cards & Rounds
+
+The deck has **52 cards** and every player is dealt the **same number of cards** each round. The biggest hand size that allows this is `floor(52 / players)`; any leftover cards are **discarded** for that round. The number of rounds follows from this starting hand size.
+
+| Players | Cards / hand | Discarded at max hand | Normal rounds | Extended rounds |
+|---------|--------------|-----------------------|---------------|-----------------|
+| 2 | 26 | 0 | 26 | 52 |
+| 3 | 17 | 1 | 17 | 34 |
+| 4 | 13 | 0 | 13 | 26 |
+| 5 | 10 | 2 | 10 | 20 |
+| 6 | 8 | 4 | 8 | 16 |
+| 7 | 7 | 3 | 7 | 14 |
+| 8 | 6 | 4 | 6 | 12 |
+
 ## Game Modes
 
 | Mode | Rounds | Cards per round |
 |------|--------|-----------------|
-| **Normal** | 13 | 13 → 1 (descending) |
-| **Extended** | 26 | 13 → 1 → 13 (descend then ascend) |
+| **Normal** | max hand size | max → 1 (descending) |
+| **Extended** | 2 × max hand size | max → 1 → max (descend then ascend) |
 
 ### No Trump Option
 
