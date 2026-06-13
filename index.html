@@ -79,12 +79,64 @@
   }
   .players-setup {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     gap: 12px;
     margin-bottom: 14px;
   }
   @media (max-width: 700px) {
     .players-setup { grid-template-columns: repeat(2, 1fr); }
+  }
+  .player-count {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .player-count .count-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 600;
+  }
+  .player-count .stepper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+  }
+  .player-count .step-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px !important;
+    line-height: 1;
+    background: var(--panel-2) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--border) !important;
+    box-shadow: none !important;
+    border-radius: 8px !important;
+  }
+  .player-count .step-btn:hover:not(:disabled) {
+    background: rgba(71, 85, 105, 0.7) !important;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+  .player-count .step-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .player-count .count-value {
+    min-width: 28px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 800;
   }
   .player-input {
     display: flex;
@@ -269,7 +321,7 @@
   }
   .stats-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     gap: 8px;
   }
   @media (max-width: 700px) {
@@ -485,11 +537,16 @@
 
   /* === Bid/Made entry === */
   /* Transposed entry grid: players as columns */
+  .entry-scroll {
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
   .entry-table {
     display: grid;
-    grid-template-columns: 96px repeat(4, 1fr);
+    grid-template-columns: 96px repeat(var(--player-count, 4), minmax(96px, 1fr));
     gap: 8px;
     align-items: stretch;
+    min-width: min-content;
   }
   .entry-table .row-label {
     display: flex;
@@ -645,7 +702,7 @@
   /* === Leaderboard === */
   .leaderboard {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
     gap: 10px;
   }
   @media (max-width: 700px) {
@@ -914,30 +971,21 @@
   <!-- Setup Panel -->
   <div id="setupPanel" class="panel">
     <h2>Player Setup</h2>
-    <div class="players-setup">
-      <div class="player-input">
-        <label>Player 1</label>
-        <input type="text" id="p1" value="Player 1" oninput="renderPlayerStats()" />
-      </div>
-      <div class="player-input">
-        <label>Player 2</label>
-        <input type="text" id="p2" value="Player 2" oninput="renderPlayerStats()" />
-      </div>
-      <div class="player-input">
-        <label>Player 3</label>
-        <input type="text" id="p3" value="Player 3" oninput="renderPlayerStats()" />
-      </div>
-      <div class="player-input">
-        <label>Player 4</label>
-        <input type="text" id="p4" value="Player 4" oninput="renderPlayerStats()" />
+    <div class="player-count">
+      <span class="count-label">Players</span>
+      <div class="stepper">
+        <button type="button" class="step-btn" id="playerMinus" onclick="changePlayerCount(-1)" aria-label="Remove player">−</button>
+        <span class="count-value" id="playerCountValue">4</span>
+        <button type="button" class="step-btn" id="playerPlus" onclick="changePlayerCount(1)" aria-label="Add player">+</button>
       </div>
     </div>
+    <div class="players-setup" id="playersSetup"></div>
     <div id="playerStats"></div>
     <div class="mode-selector">
       <label class="mode-label">Game Mode</label>
       <div class="mode-toggle">
-        <button type="button" class="mode-btn active" id="modeNormal" onclick="selectMode('normal')">Normal<span class="mode-detail">13 rounds · 13→1 cards</span></button>
-        <button type="button" class="mode-btn" id="modeExtended" onclick="selectMode('extended')">Extended<span class="mode-detail">26 rounds · 13→1→13 cards</span></button>
+        <button type="button" class="mode-btn active" id="modeNormal" onclick="selectMode('normal')">Normal<span class="mode-detail" id="modeNormalDetail">13 rounds · 13→1 cards</span></button>
+        <button type="button" class="mode-btn" id="modeExtended" onclick="selectMode('extended')">Extended<span class="mode-detail" id="modeExtendedDetail">26 rounds · 13→1→13 cards</span></button>
       </div>
       <label class="option-toggle">
         <input type="checkbox" id="noTrumpToggle" onchange="updateNoTrumpToggle()" />
@@ -952,15 +1000,20 @@
       <div class="htp-body">
         <h3>Basics</h3>
         <ul>
-          <li>4 players are dealt cards each round. Before playing, each player <strong>bids</strong> how many tricks they think they'll win.</li>
+          <li><strong>2 to 8 players</strong> are dealt cards each round. Before playing, each player <strong>bids</strong> how many tricks they think they'll win.</li>
           <li><strong>Scoring:</strong> match your bid exactly → <strong>bid + 10</strong> points. Miss → <strong>0</strong> points.</li>
           <li>The trump suit beats all other suits. It rotates each round: ♠ → ♦ → ♣ → ♥ → ♠ …</li>
           <li>Highest total score after all rounds wins.</li>
         </ul>
+        <h3>Cards & Rounds</h3>
+        <ul>
+          <li>The deck has <strong>52 cards</strong>. Each round, every player is dealt the <strong>same number of cards</strong>, so up to a few cards are simply <strong>discarded</strong> when 52 doesn't divide evenly.</li>
+          <li>The starting hand size is <strong>52 ÷ players</strong> (rounded down): 4 players → 13 cards, 5 → 10, 6 → 8, 7 → 7, 8 → 6. The number of rounds follows from this.</li>
+        </ul>
         <h3>Game Modes</h3>
         <ul>
-          <li><span class="mode-tag tag-normal">Normal</span> — <strong>13 rounds.</strong> Cards per player go <strong>13 → 1</strong> (descending).</li>
-          <li><span class="mode-tag tag-extended">Extended</span> — <strong>26 rounds.</strong> Cards go <strong>13 → 1 → 13</strong> (V-shaped: descend then ascend).</li>
+          <li><span class="mode-tag tag-normal">Normal</span> — cards per player go <strong>max → 1</strong> (descending). One round per hand size.</li>
+          <li><span class="mode-tag tag-extended">Extended</span> — cards go <strong>max → 1 → max</strong> (V-shaped: descend then ascend), doubling the number of rounds.</li>
         </ul>
         <h3>No Trump Option <span class="mode-tag tag-nt">Optional</span></h3>
         <ul>
@@ -1034,9 +1087,10 @@
     { name: 'Hearts',   symbol: '♥', color: 'red'   },
   ];
   const NO_TRUMP = { name: 'No Trump', symbol: '⊘', color: 'none' };
-  const NORMAL_ROUNDS = 13;
-  const EXTENDED_ROUNDS = 26;
-  const STARTING_CARDS = 13;
+  const FULL_DECK = 52;
+  const MIN_PLAYERS = 2;
+  const MAX_PLAYERS = 8;
+  const DEFAULT_PLAYERS = 4;
   const BONUS = 10;
 
   const PLAYER_COLORS = [
@@ -1044,19 +1098,36 @@
     '#a78bfa', // violet
     '#22c55e', // green
     '#f59e0b', // amber
+    '#f472b6', // pink
+    '#2dd4bf', // teal
+    '#fb923c', // orange
+    '#c084fc', // purple
   ];
 
   let selectedMode = 'normal';
   let selectedNoTrump = false;
+  let selectedNumPlayers = DEFAULT_PLAYERS;
 
   let state = {
     players: [],
     rounds: [],
     mode: 'normal',
-    totalRounds: NORMAL_ROUNDS,
+    numPlayers: DEFAULT_PLAYERS,
+    maxCards: maxCardsFor(DEFAULT_PLAYERS),
+    totalRounds: maxCardsFor(DEFAULT_PLAYERS),
     noTrump: false,
     recorded: false,
   };
+
+  // Biggest hand size that lets every player be dealt the same number of cards
+  // from a 52-card deck (leftover cards are discarded each round).
+  function maxCardsFor(numPlayers) {
+    return Math.floor(FULL_DECK / numPlayers);
+  }
+  function roundsFor(mode, numPlayers) {
+    const mc = maxCardsFor(numPlayers);
+    return mode === 'extended' ? mc * 2 : mc;
+  }
 
   let _statsCache = {};
 
@@ -1134,7 +1205,7 @@
   function renderPlayerStats() {
     const container = document.getElementById('playerStats');
     const stats = loadStats();
-    const names = ['p1','p2','p3','p4'].map(id => document.getElementById(id).value.trim());
+    const names = setupNames();
     const anyHistory = names.some(n => n && stats[n]);
     if (!anyHistory) { container.innerHTML = ''; return; }
 
@@ -1158,6 +1229,47 @@
     </div>`;
   }
 
+  function setupPlayerIds() {
+    return Array.from({ length: selectedNumPlayers }, (_, i) => `p${i}`);
+  }
+
+  function setupNames() {
+    return setupPlayerIds().map(id => {
+      const el = document.getElementById(id);
+      return el ? el.value.trim() : '';
+    });
+  }
+
+  function renderPlayerInputs() {
+    const container = document.getElementById('playersSetup');
+    const existing = {};
+    container.querySelectorAll('input[type="text"]').forEach(inp => { existing[inp.id] = inp.value; });
+    let html = '';
+    for (let i = 0; i < selectedNumPlayers; i++) {
+      const id = `p${i}`;
+      const val = existing[id] !== undefined ? existing[id] : `Player ${i + 1}`;
+      html += `
+        <div class="player-input">
+          <label>Player ${i + 1}</label>
+          <input type="text" id="${id}" value="${escapeHtml(val)}" oninput="renderPlayerStats()" />
+        </div>`;
+    }
+    container.innerHTML = html;
+    document.getElementById('playerCountValue').textContent = selectedNumPlayers;
+    document.getElementById('playerMinus').disabled = selectedNumPlayers <= MIN_PLAYERS;
+    document.getElementById('playerPlus').disabled = selectedNumPlayers >= MAX_PLAYERS;
+  }
+
+  function changePlayerCount(delta) {
+    const next = selectedNumPlayers + delta;
+    if (next < MIN_PLAYERS || next > MAX_PLAYERS) return;
+    selectedNumPlayers = next;
+    renderPlayerInputs();
+    renderPlayerStats();
+    updateModeDetails();
+    updateSubtitle();
+  }
+
   function selectMode(mode) {
     selectedMode = mode;
     document.getElementById('modeNormal').classList.toggle('active', mode === 'normal');
@@ -1170,8 +1282,14 @@
     updateSubtitle();
   }
 
+  function updateModeDetails() {
+    const mc = maxCardsFor(selectedNumPlayers);
+    document.getElementById('modeNormalDetail').textContent = `${mc} rounds · ${mc}→1 cards`;
+    document.getElementById('modeExtendedDetail').textContent = `${mc * 2} rounds · ${mc}→1→${mc} cards`;
+  }
+
   function updateSubtitle() {
-    const rounds = selectedMode === 'extended' ? EXTENDED_ROUNDS : NORMAL_ROUNDS;
+    const rounds = roundsFor(selectedMode, selectedNumPlayers);
     const ntNote = selectedNoTrump ? ' · No trump every 5th round' : '';
     document.getElementById('subtitle').textContent =
       `${rounds} rounds · Trump rotates each round${ntNote} · Bid before you play · Match your bid exactly or score zero`;
@@ -1191,22 +1309,30 @@
   }
 
   function cardsForRound(roundIndex) {
-    if (state.mode === 'extended' && roundIndex >= NORMAL_ROUNDS) {
-      return roundIndex - NORMAL_ROUNDS + 1;
+    const mc = state.maxCards;
+    if (state.mode === 'extended' && roundIndex >= mc) {
+      return roundIndex - mc + 1;
     }
-    return STARTING_CARDS - roundIndex;
+    return mc - roundIndex;
+  }
+
+  function discardedForRound(roundIndex) {
+    return FULL_DECK - cardsForRound(roundIndex) * state.numPlayers;
   }
 
   function startGame() {
-    const names = ['p1', 'p2', 'p3', 'p4'].map(id => {
+    const names = setupPlayerIds().map((id, i) => {
       const v = document.getElementById(id).value.trim();
-      return v || id.toUpperCase();
+      return v || `Player ${i + 1}`;
     });
     state.players = names;
     state.rounds = [];
     state.mode = selectedMode;
-    state.totalRounds = selectedMode === 'extended' ? EXTENDED_ROUNDS : NORMAL_ROUNDS;
+    state.numPlayers = selectedNumPlayers;
+    state.maxCards = maxCardsFor(selectedNumPlayers);
+    state.totalRounds = roundsFor(selectedMode, selectedNumPlayers);
     state.noTrump = selectedNoTrump;
+    state.recorded = false;
     document.getElementById('setupPanel').classList.add('hidden');
     render();
   }
@@ -1274,9 +1400,10 @@
     hero.classList.remove('hidden');
     const trump = trumpForRound(roundIdx);
     const cards = cardsForRound(roundIdx);
+    const discarded = discardedForRound(roundIdx);
     const progressPct = (roundIdx / state.totalRounds) * 100;
     const phaseLabel = state.mode === 'extended'
-      ? (roundIdx < NORMAL_ROUNDS ? '▼ Descending' : '▲ Ascending')
+      ? (roundIdx < state.maxCards ? '▼ Descending' : '▲ Ascending')
       : '';
 
     const isNT = trump === NO_TRUMP;
@@ -1300,6 +1427,7 @@
         <div class="meta-chips">
           <span class="chip">🎴 <strong>${cards}</strong> cards per player</span>
           <span class="chip">🎯 <strong>${cards}</strong> tricks up for grabs</span>
+          ${discarded > 0 ? `<span class="chip" style="color: var(--muted);">🗑️ <strong>${discarded}</strong> discarded</span>` : ''}
           ${phaseLabel ? `<span class="chip" style="color: var(--accent-3);">${phaseLabel}</span>` : ''}
         </div>
       </div>
@@ -1354,15 +1482,17 @@
     `).join('');
 
     entry.innerHTML = `
-      <div class="entry-table">
-        <div class="row-label"></div>
-        ${headerCells}
-        <div class="row-label">Bid</div>
-        ${bidCells}
-        <div class="row-label">Made?</div>
-        ${madeCells}
-        <div class="row-label">Points</div>
-        ${pointsCells}
+      <div class="entry-scroll">
+        <div class="entry-table" style="--player-count:${state.players.length}">
+          <div class="row-label"></div>
+          ${headerCells}
+          <div class="row-label">Bid</div>
+          ${bidCells}
+          <div class="row-label">Made?</div>
+          ${madeCells}
+          <div class="row-label">Points</div>
+          ${pointsCells}
+        </div>
       </div>
     `;
 
@@ -1463,12 +1593,14 @@
 
   function resetGame() {
     if (!confirm('Reset the entire game? All scores will be cleared.')) return;
-    state = { players: [], rounds: [], mode: 'normal', totalRounds: NORMAL_ROUNDS, noTrump: false, recorded: false };
+    state = { players: [], rounds: [], mode: 'normal', numPlayers: selectedNumPlayers, maxCards: maxCardsFor(selectedNumPlayers), totalRounds: roundsFor('normal', selectedNumPlayers), noTrump: false, recorded: false };
     selectedMode = 'normal';
     selectedNoTrump = false;
     document.getElementById('noTrumpToggle').checked = false;
     selectMode('normal');
     document.getElementById('setupPanel').classList.remove('hidden');
+    renderPlayerInputs();
+    updateModeDetails();
     renderPlayerStats();
     document.getElementById('standingPanel').classList.add('hidden');
     document.getElementById('roundPanel').classList.add('hidden');
@@ -1586,6 +1718,9 @@
     window.history.replaceState({}, '', window.location.pathname);
   }
 
+  renderPlayerInputs();
+  updateModeDetails();
+  updateSubtitle();
   initStats();
 </script>
 </body>
