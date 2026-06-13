@@ -26,12 +26,14 @@
     --glow-black: rgba(226, 232, 240, 0.2);
   }
   * { box-sizing: border-box; }
-  html, body { height: 100%; }
+  /* Never let anything spill past the viewport width (no right-side strip) */
+  html { overflow-x: hidden; }
   body {
     margin: 0;
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
     min-height: 100vh;
+    max-width: 100%;
     padding: 14px 16px 32px;
     background:
       radial-gradient(1200px 600px at 10% -10%, rgba(167, 139, 250, 0.25), transparent 60%),
@@ -41,7 +43,7 @@
     background-attachment: fixed;
   }
   .container {
-    max-width: 1150px;
+    max-width: 100%;
     margin: 0 auto;
   }
   h1 {
@@ -699,6 +701,249 @@
     flex-wrap: wrap;
   }
 
+  /* === Poker Table === */
+  .poker-wrap {
+    display: flex;
+    justify-content: center;
+    /* Extra top/bottom room for the badges above seats and the ✓/✗ toggles
+       that hang below the top/bottom seats. */
+    padding: 44px clamp(8px, 2vw, 40px) 64px;
+  }
+  .poker-table {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2.3 / 1;
+    max-height: 68vh;
+  }
+  .felt {
+    position: absolute;
+    inset: 13% 10%;
+    border-radius: 50%;
+    background:
+      radial-gradient(ellipse 60% 55% at 50% 42%, #1f9a55 0%, #15803d 45%, #0c5a2c 78%, #0a4724 100%);
+    border: 16px solid #4a2f18;
+    box-shadow:
+      inset 0 0 70px rgba(0,0,0,0.55),
+      inset 0 0 0 4px rgba(0,0,0,0.25),
+      inset 0 0 0 7px rgba(255,215,140,0.10),
+      0 22px 55px rgba(0,0,0,0.55);
+  }
+  .felt::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    border: 1px dashed rgba(255,255,255,0.10);
+    pointer-events: none;
+  }
+  .table-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(40%, 230px);
+    text-align: center;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .table-center .trump-card {
+    margin: 0 auto 8px;
+    width: 72px;
+    height: 100px;
+  }
+  .table-center .trump-card .center-suit { font-size: 46px; }
+  .table-center .trump-card .corner .rank-letter { font-size: 13px; }
+  .center-round {
+    font-size: 17px;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+    line-height: 1.1;
+  }
+  .center-round .of { font-size: 13px; color: rgba(255,255,255,0.7); font-weight: 600; }
+  .center-trump-name {
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 3px;
+  }
+  .center-trump-name.red { color: #fecaca; }
+  .center-trump-name.black { color: #e5e7eb; }
+  .center-trump-name.no-trump { color: rgba(255,255,255,0.65); }
+  .center-cards {
+    font-size: 11px;
+    color: rgba(255,255,255,0.82);
+    margin-top: 4px;
+  }
+  .center-bidsum {
+    margin-top: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .center-bidsum .sum-val { color: #fde68a; }
+  .center-bidsum .sum-val.warn { color: #fca5a5; }
+  .center-bidsum .bs-sub {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.7);
+    margin-top: 1px;
+  }
+  .center-turn {
+    margin-top: 7px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+  .center-firstbid { color: #fcd34d; }
+  .center-lead { color: #86efac; }
+
+  /* Player nameplate + icon: sit OUTSIDE the felt, around the rail */
+  .seat-outer {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    width: clamp(58px, 8vw, 108px);
+    /* Extra bottom padding bridges the gap down to the ✓/✗ toggle so the
+       hover region stays continuous and the toggle is easy to reach. */
+    padding-bottom: 16px;
+    z-index: 5;
+  }
+  .seat-outer:hover { z-index: 7; }
+  .seat-avatar {
+    width: clamp(28px, 4.2vw, 46px);
+    height: clamp(28px, 4.2vw, 46px);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 800;
+    font-size: clamp(12px, 1.9vw, 16px);
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.5), 0 0 0 3px rgba(0,0,0,0.3);
+  }
+  .seat-name {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: clamp(10px, 1.4vw, 12px);
+    font-weight: 700;
+    color: var(--text);
+    background: rgba(15, 23, 42, 0.82);
+    border: 1px solid var(--border);
+    padding: 2px clamp(6px, 1vw, 10px);
+    border-radius: 999px;
+  }
+  /* Made / missed toggle: revealed on hover, and stays once a choice is made */
+  .seat-made {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-top: 0;
+    width: clamp(68px, 9vw, 86px) !important;
+    height: clamp(32px, 4.6vw, 38px);
+    padding: 3px;
+    gap: 3px;
+    display: none !important;
+    z-index: 8;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.55);
+  }
+  .seat-outer:hover .seat-made,
+  .seat-made.decided { display: grid !important; }
+  .seat-made button { font-size: clamp(14px, 2vw, 18px); font-weight: 800; }
+  /* Stark, persistent result once a player is marked made / missed */
+  .seat-made button.active { transform: scale(1.06); }
+  .seat-made.decided button:not(.active) { opacity: 0.18; }
+  .seat-made.decided[data-made="yes"] { box-shadow: 0 0 0 2px #22c55e, 0 6px 16px rgba(0,0,0,0.55); }
+  .seat-made.decided[data-made="no"]  { box-shadow: 0 0 0 2px #ef4444, 0 6px 16px rgba(0,0,0,0.55); }
+
+  /* Turn-order badges above a seat: who bids first / who starts play */
+  .seat-badges {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-bottom: 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    pointer-events: none;
+  }
+  .badge-first, .badge-lead {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    line-height: 1.2;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+  }
+  .badge-first { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #1f1205; }
+  .badge-lead { background: linear-gradient(135deg, #22c55e, #4ade80); color: #052e16; display: none; }
+  .seat-outer.is-leader .badge-lead { display: block; }
+  .seat-outer.is-leader .seat-avatar { box-shadow: 0 0 0 3px #22c55e, 0 3px 10px rgba(0,0,0,0.5); }
+
+  /* Bid entry + points: sit ON the felt, in front of the player */
+  .seat-entry {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    z-index: 3;
+  }
+  .seat-bid {
+    width: clamp(40px, 5.2vw, 60px) !important;
+    height: clamp(32px, 4.4vw, 42px);
+    padding: 4px 4px !important;
+    font-size: clamp(15px, 2.3vw, 21px) !important;
+    font-weight: 800;
+    text-align: center;
+    background: rgba(6, 30, 18, 0.95) !important;
+    border: 1px solid rgba(255,255,255,0.3) !important;
+    color: #fff !important;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+  }
+  .seat-bid:focus {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35);
+  }
+  .seat-entry .points-preview {
+    height: 22px;
+    min-width: 32px;
+    padding: 0 7px;
+    font-size: 12px;
+  }
+  .seat-entry .points-preview:empty,
+  .seat-entry .points-preview.points-none { display: none; }
+
+  /* Table proportions adapt to width: wide → long oval, narrow → rounder/portrait
+     so seats keep room. Positions are % of the table, so they reflow live on resize. */
+  @media (max-width: 1280px) { .poker-table { aspect-ratio: 2.05 / 1; } }
+  @media (max-width: 1040px) { .poker-table { aspect-ratio: 1.7 / 1; } }
+  @media (max-width: 840px)  { .poker-table { aspect-ratio: 1.4 / 1; } }
+  @media (max-width: 660px)  {
+    .poker-table { aspect-ratio: 1.05 / 1; }
+    .table-center { width: min(50%, 190px); }
+  }
+  @media (max-width: 480px)  {
+    .poker-table { aspect-ratio: 0.82 / 1; }
+    .table-center { width: min(54%, 160px); }
+    .poker-wrap { padding: 18px 4px; }
+  }
+
   /* === Leaderboard === */
   .leaderboard {
     display: grid;
@@ -1000,7 +1245,7 @@
       <div class="htp-body">
         <h3>Basics</h3>
         <ul>
-          <li><strong>2 to 8 players</strong> are dealt cards each round. Before playing, each player <strong>bids</strong> how many tricks they think they'll win.</li>
+          <li><strong>3 to 8 players</strong> are dealt cards each round. Before playing, each player <strong>bids</strong> how many tricks they think they'll win.</li>
           <li><strong>Scoring:</strong> match your bid exactly → <strong>bid + 10</strong> points. Miss → <strong>0</strong> points.</li>
           <li>The trump suit beats all other suits. It rotates each round: ♠ → ♦ → ♣ → ♥ → ♠ …</li>
           <li>Highest total score after all rounds wins.</li>
@@ -1014,6 +1259,13 @@
         <ul>
           <li><span class="mode-tag tag-normal">Normal</span> — cards per player go <strong>max → 1</strong> (descending). One round per hand size.</li>
           <li><span class="mode-tag tag-extended">Extended</span> — cards go <strong>max → 1 → max</strong> (V-shaped: descend then ascend), doubling the number of rounds.</li>
+        </ul>
+        <h3>Turn Order</h3>
+        <ul>
+          <li>Each round, players call their bids in order. The table marks who <strong>📣 bids first</strong> and, once bids are in, who <strong>▶ starts play</strong> (the highest bidder).</li>
+          <li>In <strong>round 1</strong> the first caller is chosen <strong>🎲 at random</strong> when the game starts.</li>
+          <li>After that, the player who made the <strong>highest bid last round</strong> calls first. Ties are broken by the highest bid the <strong>round before that</strong>, then by whoever started the previous round.</li>
+          <li>The same tie-break decides who starts play when two players share the highest bid.</li>
         </ul>
         <h3>No Trump Option <span class="mode-tag tag-nt">Optional</span></h3>
         <ul>
@@ -1050,7 +1302,6 @@
       <div style="font-size:12px; color: var(--muted);">Match bid → <strong style="color:var(--good)">bid + 10</strong> · Miss → <strong style="color:var(--bad)">0</strong></div>
     </div>
     <div id="scoreEntry"></div>
-    <div id="bidSum" class="bid-sum"></div>
     <div class="actions">
       <button onclick="submitRound()">Submit Round</button>
       <button class="secondary" onclick="undoLastRound()">Undo Last Round</button>
@@ -1088,7 +1339,7 @@
   ];
   const NO_TRUMP = { name: 'No Trump', symbol: '⊘', color: 'none' };
   const FULL_DECK = 52;
-  const MIN_PLAYERS = 2;
+  const MIN_PLAYERS = 3;
   const MAX_PLAYERS = 8;
   const DEFAULT_PLAYERS = 4;
   const BONUS = 10;
@@ -1117,6 +1368,7 @@
     totalRounds: maxCardsFor(DEFAULT_PLAYERS),
     noTrump: false,
     recorded: false,
+    firstStarter: null, // seat that calls first in round 1 (randomly chosen at game start)
   };
 
   // Biggest hand size that lets every player be dealt the same number of cards
@@ -1333,6 +1585,8 @@
     state.totalRounds = roundsFor(selectedMode, selectedNumPlayers);
     state.noTrump = selectedNoTrump;
     state.recorded = false;
+    // Round 1's first caller is chosen at random.
+    state.firstStarter = Math.floor(Math.random() * state.numPlayers);
     document.getElementById('setupPanel').classList.add('hidden');
     render();
   }
@@ -1343,6 +1597,54 @@
 
   function getRunningTotal(playerIdx) {
     return state.rounds.reduce((sum, r) => sum + (r.entries[playerIdx]?.score || 0), 0);
+  }
+
+  // --- Turn order: who calls (bids) first, and who starts play each round ---
+  function bidOf(round, i) {
+    return state.rounds[round] ? (state.rounds[round].entries[i]?.bid ?? 0) : 0;
+  }
+
+  // From a set of tied seats, pick a winner by comparing bids in `compareRounds`
+  // (higher wins, in priority order); if still tied, the earliest in the calling
+  // order that begins at `orderStart`.
+  function resolveTie(cands, compareRounds, orderStart) {
+    const n = state.players.length;
+    let pool = cands.slice();
+    if (pool.length === 1) return pool[0];
+    for (const rr of compareRounds) {
+      if (rr < 0 || !state.rounds[rr]) continue;
+      const m = Math.max(...pool.map(i => bidOf(rr, i)));
+      pool = pool.filter(i => bidOf(rr, i) === m);
+      if (pool.length === 1) return pool[0];
+    }
+    const start = orderStart || 0;
+    for (let k = 0; k < n; k++) {
+      const idx = (start + k) % n;
+      if (pool.includes(idx)) return idx;
+    }
+    return pool[0];
+  }
+
+  // Seat that calls its bid first in round r.
+  function firstBidderOf(r) {
+    if (r <= 0) return state.firstStarter == null ? 0 : state.firstStarter;
+    const prev = state.rounds[r - 1];
+    if (!prev) return state.firstStarter == null ? 0 : state.firstStarter;
+    // The player with the highest bid last round leads the bidding;
+    // ties → highest bid the round before; then the player who started last round.
+    const maxB = Math.max(...prev.entries.map(e => e.bid));
+    const cands = [];
+    prev.entries.forEach((e, i) => { if (e.bid === maxB) cands.push(i); });
+    return resolveTie(cands, [r - 2], firstBidderOf(r - 1));
+  }
+
+  // Seat that starts play in round r — the highest bidder this round;
+  // ties → highest bid last round, then the round before, then who started this round.
+  function leaderOf(r, bids) {
+    const maxB = Math.max(...bids);
+    const cands = [];
+    bids.forEach((b, i) => { if (b === maxB) cands.push(i); });
+    return resolveTie(cands, [r - 1, r - 2], firstBidderOf(r));
   }
 
   function renderLeaderboard() {
@@ -1390,52 +1692,15 @@
     }).join('');
   }
 
-  function renderRoundHero() {
-    const roundIdx = currentRoundIndex();
-    const hero = document.getElementById('roundHero');
-    if (roundIdx >= state.totalRounds) {
-      hero.classList.add('hidden');
-      return;
-    }
-    hero.classList.remove('hidden');
-    const trump = trumpForRound(roundIdx);
-    const cards = cardsForRound(roundIdx);
-    const discarded = discardedForRound(roundIdx);
-    const progressPct = (roundIdx / state.totalRounds) * 100;
-    const phaseLabel = state.mode === 'extended'
-      ? (roundIdx < state.maxCards ? '▼ Descending' : '▲ Ascending')
-      : '';
-
-    const isNT = trump === NO_TRUMP;
-    hero.className = `round-hero trump-${trump.name.replace(/\s/g, '')}`;
-    hero.innerHTML = `
-      <div class="trump-card ${isNT ? 'no-trump' : trump.color}" aria-label="${isNT ? 'No Trump' : 'Ace of ' + trump.name}">
-        <span class="corner tl">
-          <span class="rank-letter">${isNT ? 'NT' : 'A'}</span>
-          <span class="corner-suit">${isNT ? '' : trump.symbol}</span>
-        </span>
-        <span class="center-suit">${trump.symbol}</span>
-        <span class="corner br">
-          <span class="rank-letter">${isNT ? 'NT' : 'A'}</span>
-          <span class="corner-suit">${isNT ? '' : trump.symbol}</span>
-        </span>
-      </div>
-      <div class="round-hero-info">
-        <div class="round-label">Round</div>
-        <div class="round-number">${roundIdx + 1} <span style="font-size:20px; color: var(--muted); font-weight: 500;">of ${state.totalRounds}</span></div>
-        <div class="trump-name-big ${isNT ? 'no-trump' : trump.color}">${isNT ? 'No Trump' : 'Trump: ' + trump.name + ' ' + trump.symbol}</div>
-        <div class="meta-chips">
-          <span class="chip">🎴 <strong>${cards}</strong> cards per player</span>
-          <span class="chip">🎯 <strong>${cards}</strong> tricks up for grabs</span>
-          ${discarded > 0 ? `<span class="chip" style="color: var(--muted);">🗑️ <strong>${discarded}</strong> discarded</span>` : ''}
-          ${phaseLabel ? `<span class="chip" style="color: var(--accent-3);">${phaseLabel}</span>` : ''}
-        </div>
-      </div>
-      <div class="round-progress">
-        <div class="progress-label">${roundIdx} / ${state.totalRounds} rounds played</div>
-        <div class="progress-track"><div class="progress-fill" style="width:${progressPct}%"></div></div>
-      </div>
-    `;
+  // Players are evenly spaced around the table, seat 0 at bottom-centre.
+  // Two radii per seat: the icon/name sit OUTSIDE the felt, the bid entry ON it.
+  const OUTER_RX = 45, OUTER_RY = 46; // icon + name, just beyond the felt edge
+  const INNER_RX = 35, INNER_RY = 33; // bid entry, on the felt near the oval edge, in front of the player
+  function seatAngle(i, n) {
+    return Math.PI / 2 + (i * 2 * Math.PI) / n; // radians, y-down, bottom start
+  }
+  function ellipsePos(theta, rx, ry) {
+    return { left: 50 + rx * Math.cos(theta), top: 50 + ry * Math.sin(theta) };
   }
 
   function renderRoundEntry() {
@@ -1447,54 +1712,63 @@
     }
     panel.classList.remove('hidden');
     const cards = cardsForRound(roundIdx);
+    const discarded = discardedForRound(roundIdx);
+    const trump = trumpForRound(roundIdx);
+    const isNT = trump === NO_TRUMP;
+    const n = state.players.length;
+    const firstBidder = firstBidderOf(roundIdx);
 
-    const entry = document.getElementById('scoreEntry');
-    // Transposed: players as columns, rows = Bid / Made / Points
-    const headerCells = state.players.map((name, i) => {
+    const seats = state.players.map((name, i) => {
       const color = PLAYER_COLORS[i];
       const initial = name.charAt(0).toUpperCase();
+      const theta = seatAngle(i, n);
+      const o = ellipsePos(theta, OUTER_RX, OUTER_RY); // icon + name, outside felt
+      const e = ellipsePos(theta, INNER_RX, INNER_RY); // bid entry, on the felt
       return `
-        <div class="player-header" style="border-color:${color}40">
-          <span class="avatar" style="background:${color}">${escapeHtml(initial)}</span>
-          <span class="name" title="${escapeHtml(name)}">${escapeHtml(name)}</span>
+        <div class="seat-outer" id="seat_${i}" style="left:${o.left.toFixed(2)}%;top:${o.top.toFixed(2)}%">
+          <div class="seat-badges">
+            ${i === firstBidder ? `<span class="badge-first">📣 bids first</span>` : ''}
+            <span class="badge-lead">▶ starts play</span>
+          </div>
+          <div class="seat-avatar" style="background:${color}" title="${escapeHtml(name)}">${escapeHtml(initial)}</div>
+          <div class="seat-name" title="${escapeHtml(name)}">${escapeHtml(name)}</div>
+          <div class="made-toggle seat-made" id="made_${i}" data-made="">
+            <button type="button" class="yes" onclick="setMade(${i}, true)">✓</button>
+            <button type="button" class="no" onclick="setMade(${i}, false)">✗</button>
+          </div>
+        </div>
+        <div class="seat-entry" style="left:${e.left.toFixed(2)}%;top:${e.top.toFixed(2)}%">
+          <input type="text" inputmode="numeric" class="seat-bid" id="bid_${i}" value="0"
+            aria-label="${escapeHtml(name)} bid" oninput="sanitizeBid(this, ${cards})" />
+          <div class="points-preview points-none" id="preview_${i}"></div>
         </div>`;
     }).join('');
 
-    const bidCells = state.players.map((_, i) => `
-      <div class="cell">
-        <input type="number" id="bid_${i}" min="0" max="${cards}" value="0" oninput="updatePreview()" />
-      </div>
-    `).join('');
-
-    const madeCells = state.players.map((_, i) => `
-      <div class="cell">
-        <div class="made-toggle" id="made_${i}" data-made="">
-          <button type="button" class="yes" onclick="setMade(${i}, true)">✓</button>
-          <button type="button" class="no" onclick="setMade(${i}, false)">✗</button>
+    const center = `
+      <div class="table-center">
+        <div class="trump-card ${isNT ? 'no-trump' : trump.color}" aria-label="${isNT ? 'No Trump' : 'Ace of ' + trump.name}">
+          <span class="corner tl"><span class="rank-letter">${isNT ? 'NT' : 'A'}</span><span class="corner-suit">${isNT ? '' : trump.symbol}</span></span>
+          <span class="center-suit">${trump.symbol}</span>
+          <span class="corner br"><span class="rank-letter">${isNT ? 'NT' : 'A'}</span><span class="corner-suit">${isNT ? '' : trump.symbol}</span></span>
         </div>
-      </div>
-    `).join('');
-
-    const pointsCells = state.players.map((_, i) => `
-      <div class="cell">
-        <div class="points-preview" id="preview_${i}" style="width:100%;">—</div>
-      </div>
-    `).join('');
-
-    entry.innerHTML = `
-      <div class="entry-scroll">
-        <div class="entry-table" style="--player-count:${state.players.length}">
-          <div class="row-label"></div>
-          ${headerCells}
-          <div class="row-label">Bid</div>
-          ${bidCells}
-          <div class="row-label">Made?</div>
-          ${madeCells}
-          <div class="row-label">Points</div>
-          ${pointsCells}
+        <div class="center-round">Round ${roundIdx + 1} <span class="of">of ${state.totalRounds}</span></div>
+        <div class="center-trump-name ${isNT ? 'no-trump' : trump.color}">${isNT ? 'No Trump' : trump.name + ' ' + trump.symbol}</div>
+        <div class="center-cards">${cards} cards${discarded > 0 ? ` · ${discarded} discarded` : ''}</div>
+        <div class="center-bidsum" id="bidSum"></div>
+        <div class="center-turn">
+          <div class="center-firstbid">📣 ${escapeHtml(state.players[firstBidder])} bids first${roundIdx === 0 ? ' · 🎲 random' : ''}</div>
+          <div class="center-lead" id="leadNote"></div>
         </div>
-      </div>
-    `;
+      </div>`;
+
+    document.getElementById('scoreEntry').innerHTML = `
+      <div class="poker-wrap">
+        <div class="poker-table">
+          <div class="felt"></div>
+          ${center}
+          ${seats}
+        </div>
+      </div>`;
 
     updatePreview();
 
@@ -1504,10 +1778,19 @@
     }, 30);
   }
 
+  // Keep bids numeric (text inputs don't trap wheel scrolling like type=number)
+  function sanitizeBid(el, max) {
+    let v = el.value.replace(/[^0-9]/g, '');
+    if (v !== '') v = String(Math.min(parseInt(v, 10), max));
+    el.value = v;
+    updatePreview();
+  }
+
   function setMade(playerIdx, made) {
     const wrap = document.getElementById(`made_${playerIdx}`);
     if (!wrap) return;
     wrap.dataset.made = made ? 'yes' : 'no';
+    wrap.classList.add('decided'); // keep the ✓/✗ visible after choosing
     const yesBtn = wrap.querySelector('button.yes');
     const noBtn = wrap.querySelector('button.no');
     yesBtn.classList.toggle('active', made);
@@ -1534,8 +1817,8 @@
       const preview = document.getElementById(`preview_${i}`);
       if (preview) {
         if (madeVal === '') {
-          preview.textContent = '—';
-          preview.className = 'points-preview';
+          preview.textContent = '';
+          preview.className = 'points-preview points-none';
         } else {
           const made = madeVal === 'yes';
           if (made) madeCount++;
@@ -1548,10 +1831,22 @@
     });
 
     const bidSumEl = document.getElementById('bidSum');
-    bidSumEl.innerHTML = `
-      <span>Total bids: <span class="sum-val ${bidSum === cards ? 'warn' : ''}">${bidSum}</span> / <strong>${cards}</strong> tricks available</span>
-      <span style="color: var(--muted); font-size:12px;">${decidedCount === state.players.length ? '✓ ready to submit' : `${state.players.length - decidedCount} more to mark made / missed`}</span>
-    `;
+    if (bidSumEl) {
+      const remaining = state.players.length - decidedCount;
+      bidSumEl.innerHTML = `
+        Bids <span class="sum-val ${bidSum === cards ? 'warn' : ''}">${bidSum}</span> / ${cards} tricks
+        <span class="bs-sub">${remaining === 0 ? '✓ ready to submit' : `${remaining} more to mark`}</span>`;
+    }
+
+    // Highlight who starts play this round (highest bidder, ties broken by history).
+    const bids = state.players.map((_, i) => parseInt(document.getElementById(`bid_${i}`)?.value, 10) || 0);
+    const leader = leaderOf(roundIdx, bids);
+    state.players.forEach((_, i) => {
+      const seatEl = document.getElementById(`seat_${i}`);
+      if (seatEl) seatEl.classList.toggle('is-leader', i === leader);
+    });
+    const leadNote = document.getElementById('leadNote');
+    if (leadNote) leadNote.innerHTML = `▶ ${escapeHtml(state.players[leader])} starts play`;
   }
 
   function submitRound() {
@@ -1593,7 +1888,7 @@
 
   function resetGame() {
     if (!confirm('Reset the entire game? All scores will be cleared.')) return;
-    state = { players: [], rounds: [], mode: 'normal', numPlayers: selectedNumPlayers, maxCards: maxCardsFor(selectedNumPlayers), totalRounds: roundsFor('normal', selectedNumPlayers), noTrump: false, recorded: false };
+    state = { players: [], rounds: [], mode: 'normal', numPlayers: selectedNumPlayers, maxCards: maxCardsFor(selectedNumPlayers), totalRounds: roundsFor('normal', selectedNumPlayers), noTrump: false, recorded: false, firstStarter: null };
     selectedMode = 'normal';
     selectedNoTrump = false;
     document.getElementById('noTrumpToggle').checked = false;
@@ -1686,7 +1981,7 @@
     if (state.players.length === 0) return;
     document.getElementById('standingPanel').classList.remove('hidden');
     document.getElementById('historyPanel').classList.remove('hidden');
-    renderRoundHero();
+    document.getElementById('roundHero').classList.add('hidden');
     renderLeaderboard();
     renderRoundEntry();
     renderHistory();
