@@ -18,6 +18,7 @@ A sleek score tracker for the classic **Judgement** (aka Oh Hell) card game. Sin
 - **No Trump option** — every 5th round has no trump suit
 - **Trump suit rotation** with visual playing card display (♠ → ♦ → ♣ → ♥)
 - **Bid tracking** — match your bid exactly for `bid + 10` points, miss and score zero
+- **Turn order** — the table shows who bids first and who starts play each round (see below)
 - **Persistent player stats** — win/loss records saved to `stats.txt` across games
 - **Round history** table with per-round breakdowns
 - **Undo** last round if you make a mistake
@@ -40,6 +41,14 @@ cd judgement-game
 4. Each round: type each player's bid into the box in front of them on the felt
 5. Hover a player's icon (seated around the table) to mark them ✓ made or ✗ missed, then Submit
 6. Winner is announced after all rounds are complete
+
+## Turn Order
+
+Each round the table shows **who calls their bid first** (📣) and **who starts the play** (▶, the highest bidder).
+
+- **Round 1:** the first caller is picked **at random** when the game starts.
+- **Every round after:** the player who made the **highest bid in the previous round** calls first.
+- **Ties** are broken in this order: highest bid in the **round before that**, then whoever **started the previous round**. The same rule decides who starts the play when two players share the highest bid.
 
 Full rules are also available in-game — click **"How to Play"** on the setup screen.
 
